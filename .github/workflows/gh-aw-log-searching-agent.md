@@ -16,6 +16,8 @@ engine:
   id: copilot
   # Required on gh-aw >= v0.91.x: BYOK Copilot disables native web-fetch unless SDK mode is on.
   copilot-sdk: true
+  # Pin the Copilot CLI to the version matching the copilot-sdk pinned by the gh-aw compiler (protocol compat).
+  version: "1.0.98"
   model: ${{ inputs.model }}
 on:
   workflow_call:
