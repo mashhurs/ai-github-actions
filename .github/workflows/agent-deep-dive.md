@@ -93,7 +93,13 @@ steps:
         TARGET_WORKFLOW="${WORKFLOWS[$IDX]}"
       fi
 
-      echo "TARGET_WORKFLOW=$TARGET_WORKFLOW" >> "$GITHUB_ENV"
+      # TARGET_WORKFLOW can come from workflow_dispatch input. Validate it, and hand it to
+      # the agent via a file rather than GITHUB_ENV so it cannot inject extra variables.
+      if ! [[ "$TARGET_WORKFLOW" =~ ^[A-Za-z0-9._-]+$ ]]; then
+        echo "Invalid target workflow name: $TARGET_WORKFLOW" >&2
+        exit 1
+      fi
+      printf '%s\n' "$TARGET_WORKFLOW" > /tmp/gh-aw/deep-dive/target-workflow.txt
       echo "Analyzing workflow: $TARGET_WORKFLOW" >&2
 
       # Fetch the last N runs for this workflow (all conclusions)
@@ -149,7 +155,7 @@ If `${{ env.NO_WORKFLOWS }}` is `true`, call `noop` with reason "No agentic work
 
 ### Context
 
-- **Target workflow:** `${{ env.TARGET_WORKFLOW }}`
+- **Target workflow:** the workflow file name is in `/tmp/gh-aw/deep-dive/target-workflow.txt`
 - **Runs analyzed:** up to `${{ inputs.run-count }}` most recent runs
 - **Pre-downloaded data:**
   - `/tmp/gh-aw/deep-dive/runs.json` — run list with conclusions and links

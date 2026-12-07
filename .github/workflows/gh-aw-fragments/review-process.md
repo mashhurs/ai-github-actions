@@ -1,8 +1,14 @@
 ---
 steps:
   - name: Write review instructions to disk
+    env:
+      REVIEW_INTENSITY: ${{ inputs.intensity || 'balanced' }}
     run: |
       mkdir -p /tmp/pr-context
+      case "$REVIEW_INTENSITY" in
+        conservative|balanced|aggressive) ;;
+        *) REVIEW_INTENSITY=balanced ;;
+      esac
       cat > /tmp/pr-context/review-instructions.md << 'REVIEW_EOF'
       # Review Instructions for Sub-agents
 
@@ -97,7 +103,7 @@ steps:
 
       ## Review Intensity
 
-      The review intensity is `${{ inputs.intensity || 'balanced' }}`.
+      The review intensity is `__REVIEW_INTENSITY__`.
 
       - **conservative**: High evidence bar. Only flag when you can demonstrate a concrete failure scenario. If you can construct a reasonable counterargument, do not flag. Approval with zero findings is the expected outcome for most PRs.
       - **balanced**: Standard evidence bar. Flag when you can point to specific code that would fail. If the issue is ambiguous, lean toward not flagging.
@@ -167,6 +173,7 @@ steps:
 
       This looks like an O(n*m) performance concern. But without evidence that `items` or `Tags` are large in practice, this is speculative. The function processes a bounded dataset (items from a single user request). Do not flag theoretical performance issues without evidence of real-world impact.
       REVIEW_EOF
+      sed -i "s/__REVIEW_INTENSITY__/${REVIEW_INTENSITY}/" /tmp/pr-context/review-instructions.md
 ---
 
 ## Code Review Reference

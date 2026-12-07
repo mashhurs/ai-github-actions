@@ -100,7 +100,6 @@ tools:
     trusted-users: ${{ inputs.allowed-bot-users }}
     toolsets: [repos, issues, pull_requests, search, actions]
   bash: true
-  web-fetch:
 safe-outputs:
   activation-comments: false
   threat-detection: false
@@ -188,7 +187,7 @@ Based on what's asked, do the appropriate thing:
 **If asked a question about the code:**
 - Find the relevant code and explain it.
 - Use `grep` and file reading to gather context.
-- Use `web-fetch` to look up documentation when needed.
+- Use `curl` via bash to look up documentation when needed.
 
 **If the request is unclear:**
 - Ask clarifying questions rather than guessing.

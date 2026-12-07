@@ -88,7 +88,6 @@ tools:
     trusted-users: ${{ inputs.allowed-bot-users }}
     toolsets: [repos, issues, pull_requests, search, actions]
   bash: true
-  web-fetch:
 safe-outputs:
   activation-comments: false
   max-patch-size: 10240

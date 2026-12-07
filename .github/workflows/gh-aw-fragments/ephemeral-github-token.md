@@ -10,6 +10,10 @@
 # The compiler only accepts a single secrets.* chain or a single steps.*.outputs.*
 # expression for github-token, so scripts/wire-ephemeral-token.py rewrites compiled
 # lock files to prefer the minted step outputs before GH_AW_GITHUB_TOKEN / GITHUB_TOKEN.
+#
+# gh-aw >= v1.x rejects user-provided steps on the built-in conclusion job, so the
+# token is minted only in activation, agent and safe_outputs. The conclusion job falls
+# back to GH_AW_GITHUB_TOKEN / GITHUB_TOKEN.
 jobs:
   activation:
     pre-steps:
@@ -28,14 +32,6 @@ jobs:
         with:
           token-policy: ${{ inputs.github-token-policy }}
   safe_outputs:
-    pre-steps:
-      - name: Create ephemeral GitHub token
-        id: create-token
-        if: ${{ inputs.github-token-policy != '' }}
-        uses: elastic/oblt-actions/github/create-token@v1
-        with:
-          token-policy: ${{ inputs.github-token-policy }}
-  conclusion:
     pre-steps:
       - name: Create ephemeral GitHub token
         id: create-token
